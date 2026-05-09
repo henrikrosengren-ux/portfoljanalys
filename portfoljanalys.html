@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portföljanalys</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#ffffff;--bg-secondary:#f5f5f3;--bg-tertiary:#efefed;--text:#1a1a19;--text-secondary:#5f5e5a;--border:rgba(0,0,0,0.12);--border-secondary:rgba(0,0,0,0.2);--radius-md:8px;--radius-lg:12px;--font:system-ui,-apple-system,sans-serif;--font-mono:ui-monospace,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1a;--bg-secondary:#262624;--bg-tertiary:#2e2e2c;--text:#f0efe9;--text-secondary:#888780;--border:rgba(255,255,255,0.1);--border-secondary:rgba(255,255,255,0.18)}}
+body{font-family:var(--font);font-size:15px;color:var(--text);background:var(--bg-tertiary);min-height:100vh;padding:2rem 1rem}
+.container{max-width:900px;margin:0 auto}
+h1{font-size:24px;font-weight:500;margin-bottom:4px}
+h2{font-size:16px;font-weight:500;margin-bottom:.75rem}
+.sub{font-size:14px;color:var(--text-secondary);margin-bottom:2rem}
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1.5rem}
+textarea{width:100%;min-height:130px;font-family:var(--font-mono);font-size:12px;border:0.5px solid var(--border-secondary);border-radius:var(--radius-md);padding:10px;resize:vertical;background:var(--bg-secondary);color:var(--text);line-height:1.5}
+textarea:focus{outline:2px solid #3266ad;outline-offset:1px}
+input[type=text],input[type=password]{width:100%;padding:8px 12px;border:0.5px solid var(--border-secondary);border-radius:var(--radius-md);background:var(--bg-secondary);color:var(--text);font-size:14px;font-family:var(--font)}
+input:focus{outline:2px solid #3266ad;outline-offset:1px}
+.row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+button{padding:9px 20px;border:0.5px solid var(--border-secondary);border-radius:var(--radius-md);background:transparent;color:var(--text);font-size:14px;cursor:pointer;font-family:var(--font);transition:background .15s;display:inline-flex;align-items:center;gap:6px}
+button:hover{background:var(--bg-secondary)}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn-primary:hover{opacity:.85;background:var(--text)}
+.hint{font-size:13px;color:var(--text-secondary)}
+.tabs{display:flex;gap:2px;border-bottom:0.5px solid var(--border);margin-bottom:1.5rem}
+.tab{padding:9px 18px;font-size:14px;cursor:pointer;border:none;background:transparent;color:var(--text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px;font-family:var(--font)}
+.tab.active{color:var(--text);border-bottom-color:var(--text);font-weight:500}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.5rem}
+.metric{background:var(--bg-secondary);border-radius:var(--radius-md);padding:.875rem 1rem}
+.metric-label{font-size:12px;color:var(--text-secondary);margin-bottom:4px}
+.metric-value{font-size:22px;font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;font-size:12px;color:var(--text-secondary);padding:7px 10px;border-bottom:0.5px solid var(--border)}
+td{padding:8px 10px;border-bottom:0.5px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg-secondary)}
+.depot-header{font-size:13px;font-weight:500;color:var(--text-secondary);letter-spacing:.03em;text-transform:uppercase;padding:10px 10px;background:var(--bg-secondary);border-bottom:0.5px solid var(--border)}
+.depot-value{float:right;font-weight:500;color:var(--text)}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.chart-wrap{position:relative;width:100%}
+.analysis-box{background:var(--bg-secondary);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;font-size:14px;line-height:1.75;white-space:pre-wrap}
+.section{margin-bottom:2rem}
+.steps{margin-bottom:1.5rem}
+.step-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);padding:4px 0}
+.step-done{color:#1d9e75}
+.spinner{width:14px;height:14px;border:2px solid var(--border-secondary);border-top-color:var(--text-secondary);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;font-size:12px;color:var(--text-secondary)}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.api-label{font-size:13px;color:var(--text-secondary);margin-bottom:6px}
+.api-note{font-size:12px;color:var(--text-secondary);margin-top:6px}
+.name-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:.5rem}
+.name-row{display:flex;flex-direction:column;gap:4px}
+.name-label{font-size:12px;color:var(--text-secondary)}
+</style>
+</head>
+<body>
+<div class="container">
+  <div style="margin-bottom:2rem">
+    <h1>Portföljanalys</h1>
+    <p class="sub">Klistra in CSV-export från Avanza och få sammanställning, diagram och AI-analys.</p>
+  </div>
+
+  <div class="card">
+    <div class="api-label">Anthropic API-nyckel</div>
+    <input type="password" id="apiKey" placeholder="sk-ant-..." />
+    <p class="api-note">Nyckeln används bara lokalt i din webbläsare och skickas aldrig vidare.</p>
+  </div>
+
+  <div class="card">
+    <div class="api-label">CSV-data</div>
+    <textarea id="csv" placeholder="Klistra in CSV-data från Avanza här. Flera depåer fungerar – klistra in allt på en gång..."></textarea>
+    <div class="row">
+      <button class="btn-primary" onclick="detectDepots()">Nästa →</button>
+      <span id="rowCount" class="hint"></span>
+    </div>
+  </div>
+
+  <div class="card" id="nameCard" style="display:none">
+    <h2>Namnge dina depåer</h2>
+    <p class="hint" style="margin-bottom:1rem">Ersätt kontonumren med egna namn, t.ex. "Pensionen" eller "ISK".</p>
+    <div class="name-grid" id="nameGrid"></div>
+    <div class="row" style="margin-top:1.25rem">
+      <button class="btn-primary" id="analyzeBtn" onclick="start()">Analysera portfölj</button>
+    </div>
+  </div>
+
+  <div id="output" style="display:none;margin-top:.5rem">
+    <div class="steps" id="steps"></div>
+    <div class="card" style="padding-bottom:0">
+      <div class="tabs">
+        <button class="tab active" onclick="showTab('holdings')">Innehav</button>
+        <button class="tab" onclick="showTab('charts')">Diagram</button>
+        <button class="tab" onclick="showTab('analysis')">AI-analys</button>
+      </div>
+      <div id="tab-holdings" style="padding-bottom:1rem"></div>
+      <div id="tab-charts" style="display:none;padding-bottom:1rem"></div>
+      <div id="tab-analysis" style="display:none;padding-bottom:1rem"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let allHoldings=[],enriched=[],charts=[],depotNames={};
+
+function parseCSV(raw){
+  const lines=raw.trim().split('\n').filter(l=>l.trim());
+  const rows=[];let header=null;
+  for(const line of lines){
+    const cols=line.split('\t').map(s=>s.trim());
+    if(cols[0]==='Kontonummer'||cols[0]==='Account'){header=cols;continue;}
+    if(!header&&cols.length>=10){header=cols;continue;}
+    if(header&&cols.length>=8){
+      const o={};header.forEach((h,i)=>o[h]=cols[i]||'');
+      if(o['Kontonummer']&&o['Kontonummer']!=='Kontonummer')rows.push(o);
+    }
+  }
+  return rows;
+}
+
+function mapRow(r){
+  return{
+    depot:r['Kontonummer']||'',name:r['Namn']||'',ticker:r['Kortnamn']||'',
+    volume:parseFloat((r['Volym']||'0').replace(',','.'))||0,
+    value:parseFloat((r['Marknadsvärde']||'0').replace(',','.'))||0,
+    gav:parseFloat((r['GAV (SEK)']||'0').replace(',','.'))||0,
+    currency:r['Valuta']||'SEK',country:r['Land']||'',
+    isin:r['ISIN']||'',type:r['Typ']||'STOCK'
+  };
+}
+
+function detectDepots(){
+  const raw=document.getElementById('csv').value;
+  if(!raw.trim()){alert('Klistra in CSV-data först!');return;}
+  const rows=parseCSV(raw);
+  if(!rows.length){alert('Kunde inte tolka CSV. Kontrollera formatet.');return;}
+  allHoldings=rows.map(mapRow).filter(h=>h.name&&h.value>0);
+  const depots=[...new Set(allHoldings.map(h=>h.depot))];
+  document.getElementById('rowCount').textContent=allHoldings.length+' innehav hittade';
+  const grid=document.getElementById('nameGrid');
+  grid.innerHTML='';
+  depots.forEach(dep=>{
+    const div=document.createElement('div');
+    div.className='name-row';
+    div.innerHTML=`<label class="name-label">${dep}</label><input type="text" placeholder="Depånamn (t.ex. Pensionen)" data-depot="${dep}" value="" />`;
+    grid.appendChild(div);
+  });
+  document.getElementById('nameCard').style.display='block';
+  document.getElementById('nameCard').scrollIntoView({behavior:'smooth'});
+}
+
+function fmtSEK(n){return Math.round(n).toLocaleString('sv-SE')+' kr';}
+function pct(part,total){return total?((part/total)*100).toFixed(1)+'%':'–';}
+const palette=['#3266ad','#1d9e75','#7f77dd','#ef9f27','#d85a30','#d4537e','#639922','#73726c','#b5d4f4','#9fe1cb','#f5c4b3','#cecbf6'];
+
+function sectorColor(s){
+  const m={'Teknik':'#3266ad','Technology':'#3266ad','Hälsovård':'#1d9e75','Healthcare':'#1d9e75','Finans':'#7f77dd','Finance':'#7f77dd','Industri':'#ef9f27','Industrials':'#ef9f27','Energi':'#d85a30','Energy':'#d85a30','Konsument':'#d4537e','Consumer':'#d4537e','Material':'#639922','Fastighet':'#888780','Real Estate':'#888780','Fonder':'#73726c'};
+  if(!s)return'#888780';
+  for(const k of Object.keys(m))if(s.includes(k))return m[k];
+  return'#888780';
+}
+
+function addStep(id,text){
+  const d=document.getElementById('steps');
+  const div=document.createElement('div');div.className='step-row';div.id='step-'+id;
+  div.innerHTML='<div class="spinner"></div> '+text;d.appendChild(div);
+}
+function completeStep(id,text){
+  const el=document.getElementById('step-'+id);
+  if(el)el.innerHTML='<span class="step-done">✓</span> '+text;
+}
+
+async function callClaude(apiKey,prompt){
+  const res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1500,messages:[{role:'user',content:prompt}]})
+  });
+  const data=await res.json();
+  return data.content.map(c=>c.text||'').join('');
+}
+
+async function start(){
+  const apiKey=document.getElementById('apiKey').value.trim();
+  if(!apiKey){alert('Ange din Anthropic API-nyckel först.');return;}
+
+  depotNames={};
+  document.querySelectorAll('#nameGrid input').forEach(inp=>{
+    const dep=inp.dataset.depot;
+    depotNames[dep]=inp.value.trim()||dep;
+  });
+
+  document.getElementById('output').style.display='block';
+  document.getElementById('analyzeBtn').disabled=true;
+  document.getElementById('steps').innerHTML='';
+  charts.forEach(c=>c.destroy());charts=[];
+
+  addStep('enrich','Hämtar sektorsindelning och bolagsbeskrivningar...');
+  enriched=await enrichHoldings(allHoldings,apiKey);
+  completeStep('enrich','Sektorsindelning och bolagsbeskrivningar klara');
+
+  renderHoldings();
+  renderCharts();
+
+  addStep('ai','Gör AI-analys av portföljen...');
+  await runAnalysis(apiKey);
+  completeStep('ai','AI-analys klar');
+
+  document.getElementById('analyzeBtn').disabled=false;
+  document.getElementById('output').scrollIntoView({behavior:'smooth'});
+}
+
+async function enrichHoldings(holdings,apiKey){
+  const names=holdings.map(h=>h.name+' ('+h.ticker+', '+h.country+')').join('\n');
+  const prompt='For each of these stocks/funds, provide sector classification and a 1-sentence description in Swedish. Return ONLY valid JSON array, no markdown or backticks. Format: [{"ticker":"X","sector":"Teknik","desc":"..."},...]\n\nStocks:\n'+names;
+  try{
+    const txt=await callClaude(apiKey,prompt);
+    const info=JSON.parse(txt.replace(/```json|```/g,'').trim());
+    return holdings.map(h=>{
+      const match=info.find(i=>i.ticker===h.ticker||i.ticker===h.name);
+      return{...h,sector:match?.sector||'Övrigt',desc:match?.desc||''};
+    });
+  }catch(e){return holdings.map(h=>({...h,sector:'Okänd',desc:''}));}
+}
+
+async function runAnalysis(apiKey){
+  const total=enriched.reduce((s,h)=>s+h.value,0);
+  const summary=enriched.map(h=>{
+    const dname=depotNames[h.depot]||h.depot;
+    return h.name+'|'+h.ticker+'|'+h.sector+'|'+h.country+'|'+h.currency+'|'+fmtSEK(h.value)+'|'+pct(h.value,total)+'|'+dname;
+  }).join('\n');
+  const prompt='Du är en erfaren portföljrådgivare. Analysera denna aktieportfölj på svenska. Ta upp: 1) Koncentrationsrisk (enskilda bolag, branscher, länder), 2) Valutarisk, 3) Eventuellt svaga eller riskfyllda bolag, 4) Vad som saknas i portföljen, 5) 3–5 konkreta rekommendationer. Var specifik och kritisk.\n\nPortfölj (namn|ticker|sektor|land|valuta|värde|andel|depå):\n'+summary+'\nTotalt: '+fmtSEK(total);
+  try{
+    const txt=await callClaude(apiKey,prompt);
+    const html=txt.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+    document.getElementById('tab-analysis').innerHTML='<div class="analysis-box">'+html+'</div>';
+  }catch(e){
+    document.getElementById('tab-analysis').innerHTML='<p style="color:#c00;font-size:14px">Fel: '+e.message+'</p>';
+  }
+}
+
+function renderHoldings(){
+  const total=enriched.reduce((s,h)=>s+h.value,0);
+  const depots={};
+  enriched.forEach(h=>{if(!depots[h.depot])depots[h.depot]=[];depots[h.depot].push(h);});
+
+  const metrics='<div class="metrics"><div class="metric"><div class="metric-label">Totalt värde</div><div class="metric-value">'+fmtSEK(total)+'</div></div><div class="metric"><div class="metric-label">Antal innehav</div><div class="metric-value">'+enriched.length+'</div></div><div class="metric"><div class="metric-label">Depåer</div><div class="metric-value">'+Object.keys(depots).length+'</div></div><div class="metric"><div class="metric-label">Länder</div><div class="metric-value">'+[...new Set(enriched.map(h=>h.country))].length+'</div></div></div>';
+
+  let tables='';
+  for(const[dep,hs]of Object.entries(depots)){
+    const dval=hs.reduce((s,h)=>s+h.value,0);
+    const dname=depotNames[dep]||dep;
+    tables+='<div class="section"><div class="depot-header">'+dname+'<span class="depot-value">'+fmtSEK(dval)+' &nbsp;·&nbsp; '+pct(dval,total)+'</span></div><table><thead><tr><th>Bolag</th><th>Sektor</th><th>Beskrivning</th><th style="text-align:right">Värde</th><th style="text-align:right">Andel</th></tr></thead><tbody>';
+    [...hs].sort((a,b)=>b.value-a.value).forEach(h=>{
+      const col=sectorColor(h.sector);
+      tables+='<tr><td><strong>'+h.name+'</strong><br><span style="font-size:11px;color:var(--text-secondary)">'+h.ticker+' · '+h.currency+'</span></td><td><span class="badge" style="background:'+col+'22;color:'+col+'">'+h.sector+'</span></td><td style="font-size:12px;color:var(--text-secondary);max-width:220px">'+h.desc+'</td><td style="text-align:right;font-variant-numeric:tabular-nums">'+fmtSEK(h.value)+'</td><td style="text-align:right;color:var(--text-secondary)">'+pct(h.value,total)+'</td></tr>';
+    });
+    tables+='</tbody></table></div>';
+  }
+  document.getElementById('tab-holdings').innerHTML=metrics+tables;
+}
+
+function renderCharts(){
+  const total=enriched.reduce((s,h)=>s+h.value,0);
+  const byCountry={},bySector={},byCurrency={},byDepot={};
+  enriched.forEach(h=>{
+    byCountry[h.country]=(byCountry[h.country]||0)+h.value;
+    bySector[h.sector]=(bySector[h.sector]||0)+h.value;
+    byCurrency[h.currency]=(byCurrency[h.currency]||0)+h.value;
+    const dname=depotNames[h.depot]||h.depot;
+    byDepot[dname]=(byDepot[dname]||0)+h.value;
+  });
+
+  function chartBlock(id,title,data){
+    const labels=Object.keys(data).sort((a,b)=>data[b]-data[a]);
+    const legend=labels.map((l,i)=>'<span><span class="legend-dot" style="background:'+palette[i%palette.length]+'"></span>'+l+' '+((data[l]/total)*100).toFixed(1)+'%</span>').join('');
+    const h=Math.max(labels.length*40+70,160);
+    return'<div class="section"><div style="font-size:15px;font-weight:500;margin-bottom:.75rem">'+title+'</div><div class="legend">'+legend+'</div><div class="chart-wrap" style="height:'+h+'px"><canvas id="'+id+'" role="img" aria-label="'+title+'"></canvas></div></div>';
+  }
+
+  document.getElementById('tab-charts').innerHTML=
+    chartBlock('cDepot','Fördelning per depå',byDepot)+
+    chartBlock('cSector','Fördelning per sektor',bySector)+
+    chartBlock('cCountry','Fördelning per land',byCountry)+
+    chartBlock('cCurrency','Fördelning per valuta',byCurrency);
+
+  function mkChart(id,data){
+    const labels=Object.keys(data).sort((a,b)=>data[b]-data[a]);
+    const vals=labels.map(l=>data[l]);
+    const c=new Chart(document.getElementById(id),{
+      type:'bar',
+      data:{labels,datasets:[{data:vals,backgroundColor:labels.map((_,i)=>palette[i%palette.length]),borderRadius:4,borderSkipped:false}]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+fmtSEK(ctx.raw)+' ('+((ctx.raw/total)*100).toFixed(1)+'%)'}}},scales:{x:{ticks:{callback:v=>fmtSEK(v)},grid:{display:false}},y:{grid:{display:false}}}}
+    });
+    charts.push(c);
+  }
+  setTimeout(()=>{
+    mkChart('cDepot',Object.fromEntries(Object.entries(byDepot).sort((a,b)=>b[1]-a[1])));
+    mkChart('cSector',Object.fromEntries(Object.entries(bySector).sort((a,b)=>b[1]-a[1])));
+    mkChart('cCountry',Object.fromEntries(Object.entries(byCountry).sort((a,b)=>b[1]-a[1])));
+    mkChart('cCurrency',Object.fromEntries(Object.entries(byCurrency).sort((a,b)=>b[1]-a[1])));
+  },100);
+}
+
+function showTab(name){
+  ['holdings','charts','analysis'].forEach(t=>{document.getElementById('tab-'+t).style.display=t===name?'':'none';});
+  document.querySelectorAll('.tab').forEach((b,i)=>{b.classList.toggle('active',['holdings','charts','analysis'][i]===name);});
+}
+
+document.getElementById('csv').addEventListener('input',function(){
+  const rows=parseCSV(this.value).filter(r=>r['Namn']);
+  document.getElementById('rowCount').textContent=rows.length?rows.length+' rader hittade':'';
+});
+</script>
+</body>
+</html>
